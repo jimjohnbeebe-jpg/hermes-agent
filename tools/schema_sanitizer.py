@@ -246,8 +246,12 @@ def _sanitize_node(node: Any, path: str) -> Any:
     # Prune ``required`` entries that don't exist in properties (defense
     # against malformed MCP schemas; also caught upstream for MCP tools, but
     # built-in tools or plugin tools may not have been through that path).
-    if out.get("type") == "object" and isinstance(out.get("required"), list):
-        props = out.get("properties") or {}
+    if isinstance(out.get("required"), list):
+        props = out.get("properties")
+        if not isinstance(props, dict):
+            props = {}
+            out["properties"] = props
+            
         valid = [r for r in out["required"] if isinstance(r, str) and r in props]
         if not valid:
             out.pop("required", None)
